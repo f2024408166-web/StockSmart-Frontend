@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dashboard — StockSmart</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <span class="brand">📦 StockSmart</span>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="sales.html">Sales</a>
+    <a href="dashboard.html">Dashboard</a>
+    <button onclick="logout()">Logout</button>
+  </nav>
+  <div class="container">
+    <h1>Dashboard</h1>
+    <div class="grid" id="stats"></div>
+    <div class="card" style="margin-top:20px">
+      <h2>Category-wise Stock</h2>
+      <table>
+        <thead><tr><th>Category</th><th>Total Stock Units</th></tr></thead>
+        <tbody id="cat-table"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script>
+    async function loadDashboard() {
+      const res = await apiFetch("/dashboard/summary");
+      if (!res || !res.ok) return;
+      const data = await res.json();
+      document.getElementById("stats").innerHTML = `
+        <div class="stat-card"><div class="value">${data.total_products}</div><div class="label">Total Products</div></div>
+        <div class="stat-card"><div class="value">PKR ${data.total_stock_value.toLocaleString()}</div><div class="label">Stock Value</div></div>
+        <div class="stat-card"><div class="value">PKR ${data.total_revenue.toLocaleString()}</div><div class="label">Total Revenue</div></div>
+      `;
+      document.getElementById("cat-table").innerHTML = data.category_breakdown.map(c =>
+        `<tr><td>${c.category}</td><td>${c.total_stock}</td></tr>`
+      ).join('') || '<tr><td colspan="2" style="text-align:center;color:#888">No data yet.</td></tr>';
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

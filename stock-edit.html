@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add / Edit Product — StockSmart</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <span class="brand">📦 StockSmart</span>
+    <a href="products.html">← Back to Products</a>
+    <button onclick="logout()" style="margin-left:auto">Logout</button>
+  </nav>
+  <div class="container" style="max-width:500px">
+    <div class="card">
+      <h1 id="page-title">Add Product</h1>
+      <div id="msg"></div>
+      <label>Product Name</label>
+      <input id="name" type="text" placeholder="e.g. Wireless Mouse" />
+      <label>Category ID</label>
+      <input id="category_id" type="number" placeholder="e.g. 1" />
+      <label>Unit Price (PKR)</label>
+      <input id="unit_price" type="number" step="0.01" placeholder="e.g. 1500" />
+      <label>Stock Quantity</label>
+      <input id="stock_qty" type="number" placeholder="e.g. 50" />
+      <label>Low-Stock Threshold</label>
+      <input id="min_threshold" type="number" placeholder="e.g. 5" />
+      <button class="btn" style="width:100%" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get("id");
+
+    async function loadProduct() {
+      if (!productId) return;
+      document.getElementById("page-title").textContent = "Edit Product";
+      const res = await apiFetch(`/products/${productId}`);
+      const p = await res.json();
+      document.getElementById("name").value = p.name;
+      document.getElementById("category_id").value = p.category_id;
+      document.getElementById("unit_price").value = p.unit_price;
+      document.getElementById("stock_qty").value = p.stock_qty;
+      document.getElementById("min_threshold").value = p.min_threshold;
+    }
+
+    async function saveProduct() {
+      const body = {
+        name: document.getElementById("name").value,
+        category_id: parseInt(document.getElementById("category_id").value),
+        unit_price: parseFloat(document.getElementById("unit_price").value),
+        stock_qty: parseInt(document.getElementById("stock_qty").value),
+        min_threshold: parseInt(document.getElementById("min_threshold").value),
+      };
+      const url = productId ? `/products/${productId}` : "/products/";
+      const method = productId ? "PUT" : "POST";
+      const res = await apiFetch(url, { method, body: JSON.stringify(body) });
+      if (res.ok) {
+        document.getElementById("msg").innerHTML = `<div class="alert alert-success">Saved successfully!</div>`;
+        setTimeout(() => window.location.href = "products.html", 1000);
+      } else {
+        const data = await res.json();
+        document.getElementById("msg").innerHTML = `<div class="alert alert-error">${data.detail}</div>`;
+      }
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>

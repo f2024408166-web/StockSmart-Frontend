@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Products — StockSmart</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav>
+    <span class="brand">📦 StockSmart</span>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="sales.html">Sales</a>
+    <a href="dashboard.html">Dashboard</a>
+    <button onclick="logout()">Logout</button>
+  </nav>
+  <div class="container">
+    <h1>Products</h1>
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+      <input id="search" placeholder="Search by name..." style="margin:0" oninput="loadProducts()" />
+      <button class="btn" onclick="window.location.href='stock-edit.html'">+ Add Product</button>
+    </div>
+    <div id="products" class="grid"></div>
+  </div>
+  <script src="config.js"></script>
+  <script>
+    async function loadProducts() {
+      const search = document.getElementById("search").value;
+      const res = await apiFetch(`/products/?search=${encodeURIComponent(search)}`);
+      const products = await res.json();
+      const container = document.getElementById("products");
+      container.innerHTML = products.map(p => `
+        <div class="card" style="margin:0">
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <strong>${p.name}</strong>
+            ${p.stock_qty <= p.min_threshold ? '<span class="badge-low">Low Stock</span>' : ''}
+          </div>
+          <p style="color:#888;font-size:0.85rem;margin:6px 0">Category ID: ${p.category_id}</p>
+          <p>Price: <strong>PKR ${p.unit_price}</strong></p>
+          <p>Stock: <strong>${p.stock_qty}</strong> units</p>
+          <p style="font-size:0.85rem;color:#888">Min: ${p.min_threshold}</p>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn" style="padding:6px 14px" onclick="window.location.href='stock-edit.html?id=${p.id}'">Edit</button>
+            <button class="btn btn-danger" style="padding:6px 14px" onclick="deleteProduct('${p.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('') || '<p>No products found.</p>';
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Delete this product?")) return;
+      await apiFetch(`/products/${id}`, { method: "DELETE" });
+      loadProducts();
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
